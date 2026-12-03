@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 670" role="img" aria-label="Основание — знак школы">
+<defs>
+<linearGradient id="purple" x2="1" y2="1"><stop stop-color="#b763c2"/><stop offset="1" stop-color="#78238d"/></linearGradient>
+<linearGradient id="cyan"><stop stop-color="#05cbd0"/><stop offset="1" stop-color="#006080"/></linearGradient>
+<linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff0051"/><stop offset="1" stop-color="#a00048"/></linearGradient>
+<linearGradient id="fire"><stop stop-color="#e73132"/><stop offset=".55" stop-color="#f27c15"/><stop offset="1" stop-color="#ffbd00"/></linearGradient>
+<linearGradient id="base"><stop stop-color="#df173e"/><stop offset=".6" stop-color="#ec4330"/><stop offset="1" stop-color="#ffb900"/></linearGradient>
+</defs>
+<path fill="url(#purple)" d="M189 310C210 170 310 68 425 65L502 91C364 70 239 164 213 319Z"/>
+<path fill="url(#red)" d="M465 63C598 62 755 168 610 257C598 195 560 144 481 109C550 128 589 158 615 185C586 127 535 84 465 63Z"/>
+<path fill="url(#cyan)" d="M278 154C389 77 563 157 587 260C522 159 392 135 257 226C304 168 355 151 423 147C376 134 326 138 278 154Z"/>
+<path fill="#04c7cb" d="M257 226C377 112 535 139 587 260C511 153 391 165 257 226Z"/>
+<path fill="url(#purple)" d="M396 188C272 271 307 399 371 447C247 402 248 229 327 206Z"/>
+<path fill="url(#base)" d="M143 434C200 486 196 454 185 444C310 493 456 539 593 392L700 437C612 607 433 637 239 552C287 562 270 536 253 532C183 517 155 479 143 434Z"/>
+<path fill="url(#fire)" d="M61 307C95 374 178 405 192 364C198 344 176 322 135 311C230 288 275 383 320 424C405 507 538 504 593 392C580 548 359 578 181 479C112 440 54 404 61 307Z"/>
+<path fill="#ffb400" d="M61 307C82 377 140 402 190 384C147 429 82 383 61 307Z"/>
+<path fill="#ffc400" d="M187 480C350 563 559 550 593 392C582 564 366 586 187 480Z"/>
+</svg>

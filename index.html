@@ -1,19 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Проекты 7–8 класса</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
-    li { margin: 8px 0; font-size: 20px; }
-  </style>
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#842b91"><title>Основание · Школьный план</title><link rel="icon" type="image/svg+xml" href="assets/school-mark.svg"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="brand.css"></head>
 <body>
-  <h1>Сайты учеников 7–8 класса</h1>
-  <p>Курс информатики, 2026/27 учебный год</p>
-  <ul>
-    <!-- сюда добавляем ссылки на сайты учеников -->
-  </ul>
-</body>
-</html>
+<header><a class="brand" href="./" aria-label="Основание — главная"><img src="assets/school-mark.svg" alt="" width="64" height="56"><div><b>ОСНОВАНИЕ</b><small>школа целостного образования</small></div></a><div id="identity"></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">УЧЕБНЫЙ ПРОЦЕСС · 1–8 КЛАССЫ</p><h1>Самостоятельная работа</h1><p>Планируйте задания. Следите за нагрузкой. Видите общую картину.</p></div><button id="add" class="primary">＋ Добавить задание</button></section>
+<div id="notice" class="notice"></div><p id="error" role="alert" hidden></p>
+<section id="login" hidden class="panel"><h2>Вход для учителя</h2><form id="login-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Войти</button></form><p>Учётные записи создаёт администратор школы.</p></section>
+<div id="workspace" hidden>
+<section class="stats" id="stats"></section>
+<section class="panel filters"><label>Четверть<select id="quarter"></select></label><label>Класс<select id="grade"><option value="">Все классы</option></select></label><label>Учитель<select id="teacher"><option value="">Все учителя</option></select></label><label>Предмет<select id="subject"><option value="">Все предметы</option></select></label><label>Выполнение<select id="status"><option value="">Все задания</option><option value="planned">Не отмечено</option><option value="partial">Частично</option><option value="done">Выполнено</option><option value="overdue">Просрочено</option></select></label><label>Срок от<input type="date" id="from"></label><label>Срок до<input type="date" id="to"></label><label class="search">Поиск<input id="search" type="search" placeholder="Тема, упражнение, описание…"></label><button id="reset">Сбросить</button></section>
+<section class="panel results"><div class="toolbar"><div class="tabs"><button id="table-tab" class="active">Задания</button><button id="load-tab">Нагрузка по дням</button></div><div><button id="refresh">Обновить</button> <button id="export">Экспорт CSV</button> <button id="print">Печать</button></div></div><p id="result-caption"></p><div id="table-view" class="scroll"></div><div id="load-view" hidden></div></section>
+<p class="footnote">Нагрузка — ожидаемое время на одного ученика. Для сводки задания относятся к дате крайнего срока; реальное распределение работы может отличаться.</p>
+</div>
+</main>
+<dialog id="editor"><form id="task-form"><div class="dialog-heading"><h2 id="editor-title">Новое задание</h2><button type="button" id="close" aria-label="Закрыть">✕</button></div><input type="hidden" name="id"><div class="form-grid"><label>Класс<select name="grade" required></select></label><label>Предмет<input name="subject" list="subjects" maxlength="100" required></label><label>Четверть<select name="quarter_id" required></select></label><label>Неделя (любая дата недели)<input type="date" name="week_start" required></label><label>Крайний срок<input type="date" name="due_date" required></label><label>Время на ученика, мин<input type="number" name="minutes" min="1" max="1440" step="1" value="20" required></label><label class="wide">Тема<input name="title" maxlength="200" required></label><label class="wide">Задание<textarea name="description" rows="5" maxlength="5000" placeholder="Учебник, страницы, номера упражнений и инструкции" required></textarea></label><label>Выполнение<select name="status"><option value="planned">Не отмечено</option><option value="partial">Частично</option><option value="done">Выполнено</option></select></label></div><p id="form-error" role="alert"></p><div class="dialog-footer"><button type="button" id="cancel">Отмена</button><button type="submit" class="primary">Сохранить задание</button></div></form></dialog>
+<datalist id="subjects"><option>Математика</option><option>Русский язык</option><option>Литература</option><option>Английский язык</option><option>Окружающий мир</option><option>История</option><option>География</option><option>Биология</option><option>Физика</option><option>Алгебра</option><option>Геометрия</option></datalist>
+<script src="config.js"></script><script type="module" src="app.js"></script>
+</body></html>
