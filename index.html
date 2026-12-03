@@ -15,6 +15,52 @@
 </div>
 </main>
 <dialog id="editor"><form id="task-form"><div class="dialog-heading"><h2 id="editor-title">Новое задание</h2><button type="button" id="close" aria-label="Закрыть">✕</button></div><input type="hidden" name="id"><div class="form-grid"><label>Класс<select name="grade" required></select></label><label>Предмет<input name="subject" list="subjects" maxlength="100" required></label><label>Четверть<select name="quarter_id" required></select></label><label>Неделя (любая дата недели)<input type="date" name="week_start" required></label><label>Крайний срок<input type="date" name="due_date" required></label><label>Время на ученика, мин<input type="number" name="minutes" min="1" max="1440" step="1" value="20" required></label><label class="wide">Тема<input name="title" maxlength="200" required></label><label class="wide">Задание<textarea name="description" rows="5" maxlength="5000" placeholder="Учебник, страницы, номера упражнений и инструкции" required></textarea></label><label>Выполнение<select name="status"><option value="planned">Не отмечено</option><option value="partial">Частично</option><option value="done">Выполнено</option></select></label></div><p id="form-error" role="alert"></p><div class="dialog-footer"><button type="button" id="cancel">Отмена</button><button type="submit" class="primary">Сохранить задание</button></div></form></dialog>
-<datalist id="subjects"><option>Математика</option><option>Русский язык</option><option>Литература</option><option>Английский язык</option><option>Окружающий мир</option><option>История</option><option>География</option><option>Биология</option><option>Физика</option><option>Алгебра</option><option>Геометрия</option></datalist>
+<datalist id="subjects">
+<option>Русский язык</option>
+<option>Обучение грамоте</option>
+<option>Литературное чтение</option>
+<option>Литература</option>
+<option>Родной язык</option>
+<option>Литературное чтение на родном языке</option>
+<option>Родная литература</option>
+<option>Английский язык</option>
+<option>Немецкий язык</option>
+<option>Французский язык</option>
+<option>Испанский язык</option>
+<option>Китайский язык</option>
+<option>Второй иностранный язык</option>
+<option>Математика</option>
+<option>Алгебра</option>
+<option>Геометрия</option>
+<option>Вероятность и статистика</option>
+<option>Информатика</option>
+<option>Окружающий мир</option>
+<option>История</option>
+<option>История России</option>
+<option>Всеобщая история</option>
+<option>История нашего края</option>
+<option>Обществознание</option>
+<option>География</option>
+<option>Биология</option>
+<option>Физика</option>
+<option>Химия</option>
+<option>Изобразительное искусство</option>
+<option>Музыка</option>
+<option>Труд (технология)</option>
+<option>Физическая культура</option>
+<option>Основы безопасности и защиты Родины</option>
+<option>Основы религиозных культур и светской этики</option>
+<option>Основы духовно-нравственной культуры народов России</option>
+<option>Духовно-нравственная культура России</option>
+<option>Краеведение</option>
+<option>Финансовая грамотность</option>
+<option>Функциональная грамотность</option>
+<option>Проектная деятельность</option>
+<option>Индивидуальный проект</option>
+<option>Робототехника</option>
+<option>Шахматы</option>
+<option>Разговоры о важном</option>
+<option>Россия — мои горизонты</option>
+</datalist>
 <script src="config.js"></script><script type="module" src="app.js"></script>
 </body></html>
