@@ -79,9 +79,10 @@ export function createSchedule(getContext){
      else if(!items.length&&day==='Пн'&&start===525&&!visibleRows.some(l=>l.day===day&&band(l)===620))span=starts[index+1]===620?2:1;
     for(let j=1;j<span;j++)covered.add(`${day}-${starts[index+j]}`);
      const cellStart=day==='Пн'&&start===525?570:start;
-      const empty=!labels[start]?'':`<button type="button" class="empty-slot" data-add-day="${day}" data-add-start="${cellStart}" ${editable()?'':'disabled'} aria-label="Добавить занятие: ${day}, ${time(cellStart)}" title="Добавить занятие">+</button>`;
+       const empty=!labels[start]?'':`<button type="button" class="empty-slot ${start===780?'duration-40-slot':''}" data-add-day="${day}" data-add-start="${cellStart}" ${editable()?'':'disabled'} aria-label="Добавить занятие: ${day}, ${time(cellStart)}" title="Добавить занятие">+</button>`;
       const content=items.map(l=>splitGroups.has(l.id)?`<div class="split-stack">${splitGroups.get(l.id).map(part=>card(part,true)).join('')}</div>`:card(l)).join('');
-        return `<td rowspan="${span}" data-day="${day}" data-start="${cellStart}" class="${ribbon?'ribbon-cell':''} ${items.some(l=>l.subject==='Перемена')?'break-cell':''} ${items.length&&items.every(l=>l.kind!=='common'&&l.end-l.start>=35&&l.end-l.start<=45&&!splitGroups.has(l.id))?'duration-40-cell':''}">${content||empty}</td>`;
+         const shortLessonCell=items.length?items.every(l=>l.kind!=='common'&&l.end-l.start>=35&&l.end-l.start<=45&&!splitGroups.has(l.id)):start===780;
+         return `<td rowspan="${span}" data-day="${day}" data-start="${cellStart}" class="${ribbon?'ribbon-cell':''} ${items.some(l=>l.subject==='Перемена')?'break-cell':''} ${shortLessonCell?'duration-40-cell':''}">${content||empty}</td>`;
    }).join('');
    const bandCells=ribbon?`<td colspan="5" class="ribbon-cell"><div class="ribbon-bar" data-color="${color(common[0][0])}"><span class="ribbon-label" aria-hidden="true">${esc(common[0][0].subject)}</span><div class="ribbon-targets">${common.map((ls,d)=>`<div data-day="${DAYS[d]}" data-start="${start}">${card(ls[0])}</div>`).join('')}</div></div></td>`:cells;
      return `<tr class="${ribbon?'ribbon-row':''} ${[510,1020,1035,1095].includes(start)?'compact-row':''} ${durationClass}"><th scope="row" class="time-cell">${labels[start]?`<b>${labels[start]}</b><span>${time(start)}–${time(ends[start]??(starts[index+1]||1440))}</span>`:''}</th>${bandCells}</tr>`;
