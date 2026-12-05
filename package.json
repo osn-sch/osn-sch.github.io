@@ -2,5 +2,5 @@
   "name": "school-planner",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test", "check": "node --check app.js && node --check domain.js" }
+  "scripts": { "test": "node --test", "check": "node --check app.js && node --check domain.js && node --check schedule.js && node --check schedule-domain.js && node --check schedule-seed.js" }
 }
