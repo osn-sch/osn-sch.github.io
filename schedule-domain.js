@@ -7,11 +7,22 @@ export const gradesOf=value=>value==='all'?[5,6,7,8]:value.split('-').map(Number
 export const LESSON_COLORS=['auto','rose','coral','amber','lemon','mint','teal','sky','periwinkle','lilac','stone'];
 export function splitLesson(lesson,makeId=()=>crypto.randomUUID()){
  if(lesson.kind!=='lesson'||lesson.end-lesson.start!==90)throw new Error('Разделить можно обычный урок ровно на 90 минут.');
+ const splitGroupId=`split-${lesson.id}`;
  return [
-  {...lesson,end:lesson.start+40},
-  {...lesson,id:makeId(),start:lesson.start+40,end:lesson.start+50,subject:'Перемена',teacher_name:'',room:'',kind:'common',color_key:'stone'},
-  {...lesson,id:makeId(),start:lesson.start+50},
+  {...lesson,end:lesson.start+40,split_group_id:splitGroupId},
+  {...lesson,id:makeId(),start:lesson.start+40,end:lesson.start+50,subject:'Перемена',teacher_name:'',room:'',kind:'common',color_key:'stone',split_group_id:splitGroupId},
+  {...lesson,id:makeId(),start:lesson.start+50,split_group_id:splitGroupId},
  ];
+}
+export function splitGroupsFor(rows){
+ const groups=new Map(),children=new Set();
+ for(const first of rows.filter(l=>l.kind==='lesson'&&l.end-l.start===40)){
+  const sameGroup=l=>first.split_group_id?l.split_group_id===first.split_group_id:!l.split_group_id;
+  const pause=rows.find(l=>sameGroup(l)&&l.kind==='common'&&l.subject==='Перемена'&&l.week===first.week&&l.day===first.day&&l.start===first.end&&l.end-l.start===10);
+  const second=pause&&rows.find(l=>sameGroup(l)&&l.kind==='lesson'&&l.id!==first.id&&l.week===first.week&&l.day===first.day&&l.start===pause.end&&l.end-l.start===40&&l.grades.join(',')===first.grades.join(','));
+  if(pause&&second){groups.set(first.id,[first,pause,second]);children.add(pause.id);children.add(second.id);}
+ }
+ return {groups,children};
 }
 export function shapeErrors(doc){
  const errors=[];

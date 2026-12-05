@@ -1,4 +1,4 @@
-import {DAYS,splitLesson,time,minutes,gradesOf,shapeErrors,validateSchedule,relatedAssignments} from './schedule-domain.js';
+import {DAYS,splitLesson,splitGroupsFor,time,minutes,gradesOf,shapeErrors,validateSchedule,relatedAssignments} from './schedule-domain.js';
 import {seedSchedule} from './schedule-seed.js';
 import {monday,iso} from './domain.js';
 const $=s=>document.querySelector(s);
@@ -46,12 +46,7 @@ export function createSchedule(getContext){
   function renderGrid(){
    const rows=doc.lessons.filter(l=>l.week===week&&(!grade||l.grades.includes(Number(grade)))&&(!teacher||l.teacher_name===teacher)&&(!room||l.room===room));
    const band=l=>l.day==='Пн'&&l.start===570&&l.end<=660?525:l.start;
-   const splitGroups=new Map(),splitChildren=new Set();
-   for(const first of rows.filter(l=>l.kind==='lesson'&&l.end-l.start===40)){
-    const pause=rows.find(l=>l.kind==='common'&&l.subject==='Перемена'&&l.day===first.day&&l.start===first.end&&l.end-l.start===10);
-    const second=pause&&rows.find(l=>l.kind==='lesson'&&l.id!==first.id&&l.day===first.day&&l.start===pause.end&&l.end-l.start===40&&l.subject===first.subject&&l.teacher_name===first.teacher_name&&l.room===first.room&&l.grades.join(',')===first.grades.join(','));
-    if(pause&&second){splitGroups.set(first.id,[first,pause,second]);splitChildren.add(pause.id);splitChildren.add(second.id);}
-   }
+    const {groups:splitGroups,children:splitChildren}=splitGroupsFor(rows);
    const visibleRows=rows.filter(l=>!splitChildren.has(l.id));
    const starts=[...new Set([510,525,620,660,680,780,825,870,890,930,1020,1035,1095,...visibleRows.map(band)])].sort((a,b)=>a-b);
   const labels={510:'Построение',525:'Блок 1',620:'Урок',660:'Завтрак',680:'Блок 2',780:'Урок',825:'Урок / самоподг.',870:'Обед',890:'Отдых',930:'Блок 3',1020:'Полдник',1035:'Вечер',1095:'Уборка'};
@@ -129,7 +124,7 @@ export function createSchedule(getContext){
   $('#lesson-assignments').innerHTML=l?`<h3>Самостоятельная работа · неделя с ${taskWeek}</h3>${tasks.length?tasks.map(r=>`<div class="task-preview"><b>${r.grade} кл. · ${esc(r.subject)} · ${esc(r.title)}</b><p>${esc(r.description)}</p><small>Срок ${r.due_date} · ${r.minutes} мин · ${esc({planned:'Не отмечено',partial:'Частично',done:'Выполнено'}[r.status]||r.status)}</small></div>`).join(''):'<p>Подходящих заданий на эту неделе нет.</p>'}`:'';
   $('#lesson-editor').showModal();
  }
-  $('#lesson-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('[type=submit]');button.disabled=true;try{const f=Object.fromEntries(new FormData(e.target));await saveLesson({id:f.id||crypto.randomUUID(),week:f.week,day:f.day,start:minutes(f.starts_at),end:minutes(f.ends_at),grades:gradesOf(f.grade),kind:f.kind,subject:f.subject.trim(),teacher_name:f.teacher_name,room:f.room,color_key:f.color_key||'auto'});$('#lesson-editor').close();}catch(error){$('#lesson-error').textContent=error.message;}finally{button.disabled=false;}};
+  $('#lesson-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('[type=submit]');button.disabled=true;try{const f=Object.fromEntries(new FormData(e.target)),existing=doc.lessons.find(l=>l.id===f.id);await saveLesson({id:f.id||crypto.randomUUID(),week:f.week,day:f.day,start:minutes(f.starts_at),end:minutes(f.ends_at),grades:gradesOf(f.grade),kind:f.kind,subject:f.subject.trim(),teacher_name:f.teacher_name,room:f.room,color_key:f.color_key||'auto',...(existing?.split_group_id?{split_group_id:existing.split_group_id}:{})});$('#lesson-editor').close();}catch(error){$('#lesson-error').textContent=error.message;}finally{button.disabled=false;}};
  $('#lesson-close').onclick=$('#lesson-cancel').onclick=()=>$('#lesson-editor').close();
   $('#lesson-delete').onclick=async()=>{if(!editable()||!confirm('Удалить занятие из черновика?'))return;try{const next=structuredClone(doc);next.lessons=next.lessons.filter(l=>l.id!==$('#lesson-form').elements.id.value);await save(next);$('#lesson-editor').close();}catch(error){$('#lesson-error').textContent=error.message;}};
   $('#lesson-replace').onclick=async()=>{if(!editable())return;const form=$('#lesson-form'),f=Object.fromEntries(new FormData(form));const slot={week:f.week,day:f.day,start:minutes(f.starts_at),end:minutes(f.ends_at),grades:gradesOf(f.grade)};if(!confirm('Удалить этот блок и открыть форму нового занятия в той же ячейке?'))return;try{const next=structuredClone(doc);next.lessons=next.lessons.filter(l=>l.id!==f.id);await save(next);$('#lesson-editor').close();open(null);const replacement=$('#lesson-form');replacement.elements.week.value=slot.week;replacement.elements.day.value=slot.day;replacement.elements.starts_at.value=time(slot.start);replacement.elements.ends_at.value=time(slot.end);replacement.elements.grade.value=slot.grades.length===4?'all':slot.grades.join('-');replacement.elements.subject.value='';replacement.elements.teacher_name.value='';replacement.elements.room.value='';$('#lesson-title').textContent='Новое занятие на месте удалённого';}catch(error){$('#lesson-error').textContent=error.message;}};

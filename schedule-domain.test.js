@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateSchedule,shapeErrors,relatedAssignments,splitLesson,LESSON_COLORS} from './schedule-domain.js';
+import {validateSchedule,shapeErrors,relatedAssignments,splitLesson,splitGroupsFor,LESSON_COLORS} from './schedule-domain.js';
 import {seedSchedule} from './schedule-seed.js';
 const fixture=()=>({source:'Test',cycle_start:'2026-11-09',rooms:['101','102'],teachers:[{name:'Первый',windows:[{day:'Пн',start:500,end:1080}]},{name:'Второй',windows:[{day:'Пн',start:500,end:1080}]}],lessons:[{id:'first',week:'A',day:'Пн',start:570,end:660,grades:[5,6],subject:'Математика',teacher_name:'Первый',room:'101',kind:'lesson'}]});
 test('Пересечения учителя, кабинета и объединённого класса проверяются независимо',()=>{
@@ -39,6 +39,14 @@ test('90-минутный урок делится на 40 минут, перем
  assert.deepEqual(parts.map(l=>[l.kind,l.start,l.end]),[['lesson',570,610],['common',610,620],['lesson',620,660]]);
  assert.deepEqual(parts.map(l=>l.id),['first','split-1','split-2']);
  assert.equal(parts[1].subject,'Перемена');
+ assert.equal(new Set(parts.map(l=>l.split_group_id)).size,1);
+});
+test('Разделённые части остаются сгруппированы после изменения названия урока',()=>{
+ const parts=splitLesson({...fixture().lessons[0],start:570,end:660},(()=>{let n=0;return()=>`split-${++n}`})());
+ parts[2].subject='Математика 2';
+ const {groups,children}=splitGroupsFor(parts);
+ assert.deepEqual(groups.get(parts[0].id),parts);
+ assert.deepEqual([...children],parts.slice(1).map(l=>l.id));
 });
 test('Разделение ограничено 90-минутными обычными уроками, палитра содержит 10 цветов',()=>{
  assert.throws(()=>splitLesson({...fixture().lessons[0],kind:'self'}),/90 минут/);
