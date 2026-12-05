@@ -50,9 +50,10 @@ export function createSchedule(getContext){
   const labels={510:'Построение',525:'Блок 1',620:'Урок',660:'Завтрак',680:'Блок 2',780:'Урок',825:'Урок / самоподг.',870:'Обед',890:'Отдых',930:'Блок 3',1020:'Полдник',1035:'Вечер',1095:'Уборка'};
   const ends={510:525,525:615,620:660,660:680,680:770,780:820,825:870,870:890,890:930,930:1020,1020:1035,1035:1095,1095:1110};
    const color=l=>l.color_key&&l.color_key!=='auto'?l.color_key:l.kind==='self'?'study':/инкубац|отдых/i.test(l.subject)?'rest':l.kind==='common'?'common':/история|физика/i.test(l.subject)?'history':/славяно|разбор фильма/i.test(l.subject)?'slavic':/музыка|изо|каллиграф/i.test(l.subject)?'arts':/мастерск|физкультур|офп|рукопаш|хореограф/i.test(l.subject)?'movement':/игров|информат/i.test(l.subject)?'play':'academic';
-  const flagged=new Set(issues.flatMap(i=>i.ids));
-  const card=l=>{
-   const tasks=l.kind==='self'||l.kind==='lesson'?assignments(l).length:0;
+   const flagged=new Set(issues.flatMap(i=>i.ids));
+   const card=l=>{
+    if(l.subject==='Перемена')return `<div class="break-card" aria-label="Перемена ${time(l.start)}–${time(l.end)}">Перемена</div>`;
+    const tasks=l.kind==='self'||l.kind==='lesson'?assignments(l).length:0;
    const unusual=l.start!==band(l)||l.end!==(ends[band(l)]??l.end);
    const detail=[l.teacher_name,l.room?'каб. '+l.room:'',!grade?l.grades.join('+')+' кл.':''].filter(Boolean).join(' · ');
     return `<button class="lesson-card ${flagged.has(l.id)?'conflict':''}" draggable="${editable()}" data-id="${esc(l.id)}" data-color="${color(l)}" title="${esc(`${l.day} ${time(l.start)}–${time(l.end)} · ${l.subject}${flagged.has(l.id)?' · Есть замечания':''}`)}">${unusual?`<span class="lesson-time">${time(l.start)}–${time(l.end)}</span>`:''}<strong>${esc(l.subject)}</strong>${detail?`<small>${esc(detail)}</small>`:l.kind==='self'?'<small>по всем предметам</small>':''}${flagged.has(l.id)?'<span class="conflict-dot" aria-label="Есть замечания">!</span>':''}${tasks?`<small class="task-count">Заданий: ${tasks}</small>`:''}</button>`;
@@ -71,8 +72,8 @@ export function createSchedule(getContext){
     else if(!items.length&&day==='Пн'&&start===525&&!rows.some(l=>l.day===day&&band(l)===620))span=starts[index+1]===620?2:1;
     for(let j=1;j<span;j++)covered.add(`${day}-${starts[index+j]}`);
      const cellStart=day==='Пн'&&start===525?570:start;
-     const empty=`<button type="button" class="empty-slot" data-add-day="${day}" data-add-start="${cellStart}" ${editable()?'':'disabled'} aria-label="Добавить занятие: ${day}, ${time(cellStart)}" title="Добавить занятие">+</button>`;
-     return `<td rowspan="${span}" data-day="${day}" data-start="${cellStart}" class="${ribbon?'ribbon-cell':''}">${items.map(card).join('')||empty}</td>`;
+      const empty=durationClass==='break-row'?'':`<button type="button" class="empty-slot" data-add-day="${day}" data-add-start="${cellStart}" ${editable()?'':'disabled'} aria-label="Добавить занятие: ${day}, ${time(cellStart)}" title="Добавить занятие">+</button>`;
+      return `<td rowspan="${span}" data-day="${day}" data-start="${cellStart}" class="${ribbon?'ribbon-cell':''} ${items.some(l=>l.subject==='Перемена')?'break-cell':''}">${items.map(card).join('')||empty}</td>`;
    }).join('');
    const bandCells=ribbon?`<td colspan="5" class="ribbon-cell"><div class="ribbon-bar" data-color="${color(common[0][0])}"><span class="ribbon-label" aria-hidden="true">${esc(common[0][0].subject)}</span><div class="ribbon-targets">${common.map((ls,d)=>`<div data-day="${DAYS[d]}" data-start="${start}">${card(ls[0])}</div>`).join('')}</div></div></td>`:cells;
     return `<tr class="${ribbon?'ribbon-row':''} ${[510,1020,1035,1095].includes(start)?'compact-row':''} ${durationClass}"><th scope="row" class="time-cell"><b>${labels[start]||'Занятие'}</b><span>${time(start)}–${time(ends[start]??(starts[index+1]||1440))}</span></th>${bandCells}</tr>`;

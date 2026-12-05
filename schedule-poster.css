@@ -27,11 +27,9 @@
 .schedule-grid .duration-40-row .lesson-card {padding:4px 10px;gap:2px}
 .schedule-grid .duration-40-row .lesson-card strong {font-size:clamp(14px,1.1vw,17px)}
 .schedule-grid .duration-40-row .lesson-card small {font-size:11px}
-.schedule-grid .break-row td {height:18px}
-.schedule-grid .break-row .lesson-card,.schedule-grid .break-row .empty-slot {height:18px;min-height:18px}
-.schedule-grid .break-row .lesson-card {flex-direction:row;align-items:center;padding:0 8px;gap:0}
-.schedule-grid .break-row .lesson-card strong {font-size:12px;letter-spacing:0;line-height:1}
-.schedule-grid .break-row .lesson-card small {display:none}
+.schedule-grid .break-row td {height:18px;min-height:0}
+.schedule-grid .break-row .break-cell {background:#e8e9e5;border:1px solid #cfd2cb;border-radius:6px;box-shadow:none;padding:0}
+.schedule-grid .break-row .break-card {display:grid;place-items:center;width:100%;height:100%;min-height:18px;color:#20221f;font-size:12px;font-weight:700;line-height:1}
 .schedule-grid .lesson-card strong {font-size:clamp(18px,1.45vw,23px);font-weight:750;letter-spacing:-.35px;line-height:1.15;padding-right:9px}
 .schedule-grid .lesson-card small {font-size:14px;line-height:1.3;color:#50544c;margin:0}
 .schedule-grid .lesson-card:hover {background:var(--lesson-bg,#fff);filter:brightness(.97);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--week-accent),transparent 65%)}
@@ -156,8 +154,8 @@
   .schedule-grid .compact-row td,.schedule-grid .compact-row .lesson-card {min-height:40px}
   .schedule-grid .compact-row .lesson-card strong {font-size:12px}
   .schedule-grid .duration-40-row td,.schedule-grid .duration-40-row .lesson-card,.schedule-grid .duration-40-row .empty-slot {height:27px;min-height:27px}
-  .schedule-grid .break-row td,.schedule-grid .break-row .lesson-card,.schedule-grid .break-row .empty-slot {height:11px;min-height:11px}
-  .schedule-grid .break-row .lesson-card strong {font-size:9px}
+  .schedule-grid .break-row td,.schedule-grid .break-row .break-card {height:11px;min-height:11px}
+  .schedule-grid .break-row .break-card {font-size:8px}
   .schedule-grid .ribbon-row td,.ribbon-bar,.schedule-grid .ribbon-targets .lesson-card {height:27px;min-height:27px}
   .ribbon-label {font-size:11px}
   .schedule-legend {font-size:10px;margin-top:10px;gap:10px}
