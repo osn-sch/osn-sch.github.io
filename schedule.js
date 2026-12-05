@@ -52,7 +52,7 @@ export function createSchedule(getContext){
    const color=l=>l.color_key&&l.color_key!=='auto'?l.color_key:l.kind==='self'?'study':/инкубац|отдых/i.test(l.subject)?'rest':l.kind==='common'?'common':/история|физика/i.test(l.subject)?'history':/славяно|разбор фильма/i.test(l.subject)?'slavic':/музыка|изо|каллиграф/i.test(l.subject)?'arts':/мастерск|физкультур|офп|рукопаш|хореограф/i.test(l.subject)?'movement':/игров|информат/i.test(l.subject)?'play':'academic';
    const flagged=new Set(issues.flatMap(i=>i.ids));
    const card=l=>{
-    if(l.subject==='Перемена')return `<div class="break-card" aria-label="Перемена ${time(l.start)}–${time(l.end)}">Перемена</div>`;
+     if(l.subject==='Перемена')return `<button type="button" class="break-card" data-id="${esc(l.id)}" aria-label="Редактировать перемену ${time(l.start)}–${time(l.end)}">Перемена</button>`;
     const tasks=l.kind==='self'||l.kind==='lesson'?assignments(l).length:0;
    const unusual=l.start!==band(l)||l.end!==(ends[band(l)]??l.end);
    const detail=[l.teacher_name,l.room?'каб. '+l.room:'',!grade?l.grades.join('+')+' кл.':''].filter(Boolean).join(' · ');
@@ -61,8 +61,8 @@ export function createSchedule(getContext){
   const covered=new Set();
   const body=starts.map((start,index)=>{
     const common=DAYS.map(day=>rows.filter(l=>l.day===day&&band(l)===start));
-    const rowItems=rows.filter(l=>band(l)===start);
-    const durationClass=rowItems.length&&rowItems.every(l=>l.end-l.start===40)?'duration-40-row':rowItems.length&&rowItems.every(l=>l.end-l.start===10&&l.subject==='Перемена')?'break-row':'';
+     const rowDuration=(starts[index+1]??start)-start;
+     const durationClass=rowDuration===40?'duration-40-row':rowDuration===10?'break-row':'';
    const ribbon=common.every(ls=>ls.length===1&&ls[0].kind==='common'&&ls[0].subject===common[0][0]?.subject&&ls[0].start===start&&ls[0].end===common[0][0]?.end)&&start!==510;
    const cells=DAYS.map((day,d)=>{
     if(covered.has(`${day}-${start}`))return '';
@@ -73,13 +73,13 @@ export function createSchedule(getContext){
     for(let j=1;j<span;j++)covered.add(`${day}-${starts[index+j]}`);
      const cellStart=day==='Пн'&&start===525?570:start;
       const empty=durationClass==='break-row'?'':`<button type="button" class="empty-slot" data-add-day="${day}" data-add-start="${cellStart}" ${editable()?'':'disabled'} aria-label="Добавить занятие: ${day}, ${time(cellStart)}" title="Добавить занятие">+</button>`;
-      return `<td rowspan="${span}" data-day="${day}" data-start="${cellStart}" class="${ribbon?'ribbon-cell':''} ${items.some(l=>l.subject==='Перемена')?'break-cell':''}">${items.map(card).join('')||empty}</td>`;
+       return `<td rowspan="${span}" data-day="${day}" data-start="${cellStart}" class="${ribbon?'ribbon-cell':''} ${items.some(l=>l.subject==='Перемена')?'break-cell':''} ${items.length&&items.every(l=>l.end-l.start===40)?'duration-40-cell':''}">${items.map(card).join('')||empty}</td>`;
    }).join('');
    const bandCells=ribbon?`<td colspan="5" class="ribbon-cell"><div class="ribbon-bar" data-color="${color(common[0][0])}"><span class="ribbon-label" aria-hidden="true">${esc(common[0][0].subject)}</span><div class="ribbon-targets">${common.map((ls,d)=>`<div data-day="${DAYS[d]}" data-start="${start}">${card(ls[0])}</div>`).join('')}</div></div></td>`:cells;
-    return `<tr class="${ribbon?'ribbon-row':''} ${[510,1020,1035,1095].includes(start)?'compact-row':''} ${durationClass}"><th scope="row" class="time-cell"><b>${labels[start]||'Занятие'}</b><span>${time(start)}–${time(ends[start]??(starts[index+1]||1440))}</span></th>${bandCells}</tr>`;
+     return `<tr class="${ribbon?'ribbon-row':''} ${[510,1020,1035,1095].includes(start)?'compact-row':''} ${durationClass}"><th scope="row" class="time-cell">${labels[start]?`<b>${labels[start]}</b>`:''}<span>${time(start)}–${time(ends[start]??(starts[index+1]||1440))}</span></th>${bandCells}</tr>`;
   }).join('');
   $('#schedule-grid').innerHTML=`<section class="schedule-poster" data-week="${week}"><div class="poster-heading"><h2>${grade?`${grade} класс`:'Все классы'}</h2><span class="week-badge">неделя ${week==='A'?'А':'Б'}</span><div class="poster-subtitle">Расписание занятий<br>Цикл А/Б с ${new Date(`${doc.cycle_start}T12:00:00`).toLocaleDateString('ru-RU')}</div><span class="poster-version">${mode==='draft'?'ЧЕРНОВИК':'ОПУБЛИКОВАНО'}</span></div><table class="schedule-grid"><caption class="sr-only">${grade?grade+' класс':'Все классы'}, неделя ${week==='A'?'А':'Б'}</caption><thead><tr><th aria-label="Время"></th>${['Понедельник','Вторник','Среда','Четверг','Пятница'].map(d=>`<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table><div class="schedule-legend">${[['history','История, физика'],['slavic','Славяноведение'],['arts','Музыка, ИЗО, каллиграфия'],['movement','Мастерская, физкультура, вечер'],['play','Игровой блок, информатика'],['study','Общая самоподготовка']].map(([c,text])=>`<span><i data-color="${c}"></i>${text}</span>`).join('')}</div><p class="poster-note">«—» — нет занятия · ! — требуется внимание</p></section>`;
-    for(const b of document.querySelectorAll('.lesson-card')){b.onclick=()=>open(doc.lessons.find(l=>l.id===b.dataset.id));b.ondragstart=e=>{if(!editable()){e.preventDefault();return;}e.dataTransfer.setData('text/plain',b.dataset.id);e.dataTransfer.effectAllowed='move';};}
+     for(const b of document.querySelectorAll('.lesson-card,.break-card')){b.onclick=()=>open(doc.lessons.find(l=>l.id===b.dataset.id));if(b.classList.contains('lesson-card'))b.ondragstart=e=>{if(!editable()){e.preventDefault();return;}e.dataTransfer.setData('text/plain',b.dataset.id);e.dataTransfer.effectAllowed='move';};}
     for(const b of document.querySelectorAll('.empty-slot[data-add-day]'))b.onclick=()=>open(null,{day:b.dataset.addDay,start:Number(b.dataset.addStart)});
    for(const cell of document.querySelectorAll('#schedule-grid [data-day][data-start]')){
    cell.ondragover=e=>{if(editable()){e.preventDefault();cell.classList.add('drop-target');}};cell.ondragleave=()=>cell.classList.remove('drop-target');
