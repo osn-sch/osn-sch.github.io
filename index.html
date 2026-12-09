@@ -1,68 +1,111 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#842b91"><title>Основание · Школьный план</title><link rel="icon" type="image/svg+xml" href="assets/school-mark.svg"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="brand.css"><link rel="stylesheet" href="schedule.css"><link rel="stylesheet" href="schedule-poster.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <title>Заявка на участие в мероприятиях</title>
+  <style>
+    :root { color-scheme: light; --ink:#202820; --muted:#687168; --green:#286448; --line:#dce2d8; --paper:#fff; --canvas:#f5f5ef; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.5 "Segoe UI",Arial,sans-serif }
+    main { width:min(100% - 32px, 760px); margin:58px auto 80px }
+    .eyebrow { margin:0 0 14px; color:var(--green); font-size:12px; font-weight:750; letter-spacing:.14em; text-transform:uppercase }
+    h1 { max-width:620px; margin:0; font-size:clamp(34px,7vw,54px); line-height:1.04; letter-spacing:-.045em }
+    .intro { max-width:560px; margin:18px 0 32px; color:var(--muted); font-size:17px }
+    form { padding:clamp(20px,5vw,36px); border:1px solid var(--line); border-radius:22px; background:var(--paper); box-shadow:0 18px 50px #263a2010 }
+    fieldset { margin:0; padding:0; border:0 }
+    legend,.field-label { display:block; margin-bottom:14px; font-weight:700 }
+    .events { display:grid; gap:12px }
+    .event { display:flex; gap:15px; align-items:flex-start; padding:17px; border:1px solid var(--line); border-radius:14px; cursor:pointer; transition:border-color .15s,background .15s }
+    .event:has(input:checked) { border-color:var(--green); background:#f2f7f1 }
+    .event input { width:19px; height:19px; margin:2px 0 0; accent-color:var(--green); flex:none }
+    .event-copy { display:grid; gap:3px }
+    .event-title { font-weight:700 }
+    .event-detail { color:var(--muted); font-size:14px }
+    .capacity { color:#8c4c24 }
+    .name-field { display:block; margin-top:28px }
+    .name-field input { width:100%; height:52px; padding:0 15px; border:1px solid #cbd4c9; border-radius:11px; color:var(--ink); font:inherit; outline:none }
+    .name-field input:focus { border-color:var(--green); box-shadow:0 0 0 3px #28644820 }
+    button { width:100%; min-height:54px; margin-top:22px; border:0; border-radius:11px; background:var(--green); color:white; font:700 16px "Segoe UI",Arial,sans-serif; cursor:pointer }
+    button:hover { background:#1e5138 }
+    button:disabled { cursor:wait; opacity:.65 }
+    .status { min-height:24px; margin:14px 0 0; color:var(--muted); font-size:14px }
+    .status.success { margin-top:18px; padding:18px 20px; border:1px solid #a8cfb3; border-left:5px solid #286448; border-radius:10px; background:#edf7ef; color:#20583a; font-size:20px; font-weight:750 }
+    .status.error { color:#a13f32 }
+    .footnote { margin:18px 2px 0; color:var(--muted); font-size:13px }
+    @media(max-width:520px) { main { margin-top:35px } .intro { font-size:16px } }
+  </style>
+</head>
 <body>
-<header><a class="brand" href="./" aria-label="Основание — главная"><img src="assets/school-mark.svg" alt="" width="64" height="56"><div><b>ОСНОВАНИЕ</b><small>школа целостного образования</small></div></a><div id="identity"></div></header>
-<main>
-<section class="intro"><div><p class="eyebrow">УЧЕБНЫЙ ПРОЦЕСС · 1–8 КЛАССЫ</p><h1>Школьное расписание и журнал заданий</h1><p>Расписание занятий и план самостоятельной работы.</p></div><button id="add" class="primary">＋ Добавить задание</button></section>
-<div id="notice" class="notice"></div><p id="error" role="alert" hidden></p>
-<section id="login" hidden class="panel"><h2>Вход для редактирования</h2><form id="login-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Войти</button></form><p>Просмотр электронного журнала и опубликованного расписания доступен без входа. Учётные записи для редактирования создаёт администратор школы.</p></section>
-<div id="workspace" hidden>
-<section class="stats" id="stats"></section>
-<section class="panel filters"><label>Четверть<select id="quarter"></select></label><label>Класс<select id="grade"><option value="">Все классы</option></select></label><label>Учитель<select id="teacher"><option value="">Все учителя</option></select></label><label>Предмет<select id="subject"><option value="">Все предметы</option></select></label><label>Выполнение<select id="status"><option value="">Все задания</option><option value="planned">Не отмечено</option><option value="partial">Частично</option><option value="done">Выполнено</option><option value="overdue">Просрочено</option></select></label><label>Срок от<input type="date" id="from"></label><label>Срок до<input type="date" id="to"></label><label class="search">Поиск<input id="search" type="search" placeholder="Тема, упражнение, описание…"></label><button id="reset">Сбросить</button></section>
-<section class="panel results"><div class="toolbar"><div class="tabs"><button id="schedule-tab">Расписание</button><button id="table-tab" class="active">Электронный журнал</button><button id="load-tab">Нагрузка по дням</button></div><div><button id="refresh">Обновить</button> <button id="export">Экспорт CSV</button> <button id="print">Печать</button></div></div><div id="schedule-view" hidden></div><p id="result-caption"></p><div id="table-view" class="scroll"></div><div id="load-view" hidden></div></section>
-<p class="footnote">Нагрузка — ожидаемое время на одного ученика. Для сводки задания относятся к дате крайнего срока; реальное распределение работы может отличаться.</p>
-</div>
-</main>
-<dialog id="editor"><form id="task-form"><div class="dialog-heading"><h2 id="editor-title">Новое задание</h2><button type="button" id="close" aria-label="Закрыть">✕</button></div><input type="hidden" name="id"><div class="form-grid"><label>Класс<select name="grade" required></select></label><label>Предмет<input name="subject" list="subjects" maxlength="100" required></label><label>Четверть<select name="quarter_id" required></select></label><label>Неделя (любая дата недели)<input type="date" name="week_start" required></label><label>Крайний срок<input type="date" name="due_date" required></label><label>Время на ученика, мин<input type="number" name="minutes" min="1" max="1440" step="1" value="20" required></label><label class="wide">Тема<input name="title" maxlength="200" required></label><label class="wide">Задание<textarea name="description" rows="5" maxlength="5000" placeholder="Учебник, страницы, номера упражнений и инструкции" required></textarea></label><label>Выполнение<select name="status"><option value="planned">Не отмечено</option><option value="partial">Частично</option><option value="done">Выполнено</option></select></label></div><p id="form-error" role="alert"></p><div class="dialog-footer"><button type="button" id="cancel">Отмена</button><button type="submit" class="primary">Сохранить задание</button></div></form></dialog>
-<dialog id="lesson-editor"><form id="lesson-form"><div class="dialog-heading"><h2 id="lesson-title">Новое занятие</h2><button type="button" id="lesson-close" aria-label="Закрыть">✕</button></div><input type="hidden" name="id"><div class="form-grid"><label>Неделя<select name="week"><option value="A">Неделя А</option><option value="B">Неделя Б</option></select></label><label>День<select name="day"><option>Пн</option><option>Вт</option><option>Ср</option><option>Чт</option><option>Пт</option></select></label><label>Начало<input type="time" name="starts_at" value="09:30" required></label><label>Окончание<input type="time" name="ends_at" value="11:00" required></label><label>Класс / группа<select name="grade"><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="5-6">Группа 5+6</option><option value="7-8">Группа 7+8</option><option value="all">Все классы</option></select></label><label>Вид занятия<select name="kind"><option value="lesson">Урок</option><option value="self">Самоподготовка</option><option value="activity">Групповая активность</option><option value="common">Общее событие (питание, построение)</option></select></label><label>Кабинет<select name="room"></select></label><label>Учитель / ответственный<select name="teacher_name"></select></label><label class="wide">Предмет или занятие<input name="subject" maxlength="120" required></label><fieldset class="wide color-picker"><legend>Цвет блока</legend><div class="color-options"><label title="Автоматически"><input type="radio" name="color_key" value="auto" checked><i data-swatch="auto"></i><span>Авто</span></label><label title="Розовый"><input type="radio" name="color_key" value="rose"><i data-swatch="rose"></i><span>Розовый</span></label><label title="Коралловый"><input type="radio" name="color_key" value="coral"><i data-swatch="coral"></i><span>Коралловый</span></label><label title="Оранжевый"><input type="radio" name="color_key" value="amber"><i data-swatch="amber"></i><span>Оранжевый</span></label><label title="Жёлтый"><input type="radio" name="color_key" value="lemon"><i data-swatch="lemon"></i><span>Жёлтый</span></label><label title="Мятный"><input type="radio" name="color_key" value="mint"><i data-swatch="mint"></i><span>Мятный</span></label><label title="Бирюзовый"><input type="radio" name="color_key" value="teal"><i data-swatch="teal"></i><span>Бирюзовый</span></label><label title="Голубой"><input type="radio" name="color_key" value="sky"><i data-swatch="sky"></i><span>Голубой</span></label><label title="Синий"><input type="radio" name="color_key" value="periwinkle"><i data-swatch="periwinkle"></i><span>Синий</span></label><label title="Сиреневый"><input type="radio" name="color_key" value="lilac"><i data-swatch="lilac"></i><span>Сиреневый</span></label><label title="Серый"><input type="radio" name="color_key" value="stone"><i data-swatch="stone"></i><span>Серый</span></label></div></fieldset></div><p class="footnote">Для совместного занятия выберите группу: оно занимает одного учителя и один кабинет. Пустые назначения допустимы в черновике, но блокируют публикацию.</p><p id="lesson-error" role="alert"></p><section id="lesson-assignments"></section><div class="dialog-footer"><button type="button" id="lesson-delete" class="danger" hidden>Удалить</button><button type="button" id="lesson-replace" class="danger" hidden>Удалить и заменить на этом месте</button><button type="button" id="lesson-split" hidden>Разделить на 2 урока по 40 минут</button><button type="button" id="lesson-cancel">Отмена</button><button type="submit" class="primary">Сохранить занятие</button></div></form></dialog>
-<dialog id="rules-editor"><form id="rules-form"><div class="dialog-heading"><h2>Справочники расписания</h2><button type="button" id="rules-close" aria-label="Закрыть">✕</button></div><section class="room-directory"><h3>Кабинеты и площадки</h3><p>Введите по одному названию в строке и сохраните. Затем откройте нужный блок расписания и выберите кабинет в поле «Кабинет».</p><label class="room-label">Список кабинетов<textarea name="rooms" rows="5" placeholder="12&#10;Спортзал&#10;Мастерская"></textarea></label></section><h3>Доступность учителей</h3><p>Окна задаются отдельно по дням, например: <b>Вт 08:40-15:30; Ср 08:30-18:00; Чт 08:40-15:30</b>. Пустое поле означает отсутствие доступного времени. Несколько окон в одном дне допустимы.</p><label>Начало недели А<input type="date" name="cycle_start" required></label><p class="footnote">В приложенном PDF — 9 ноября 2026. Если принят поздний сдвиг цикла, установите 16 ноября.</p><div id="teacher-rules"></div><button type="button" id="new-teacher">＋ Учитель</button><p id="rules-error" role="alert"></p><div class="dialog-footer"><button type="button" id="rules-cancel">Отмена</button><button class="primary">Сохранить в черновик</button></div></form></dialog>
-<datalist id="subjects">
-<option>Русский язык</option>
-<option>Обучение грамоте</option>
-<option>Литературное чтение</option>
-<option>Литература</option>
-<option>Родной язык</option>
-<option>Литературное чтение на родном языке</option>
-<option>Родная литература</option>
-<option>Английский язык</option>
-<option>Немецкий язык</option>
-<option>Французский язык</option>
-<option>Испанский язык</option>
-<option>Китайский язык</option>
-<option>Второй иностранный язык</option>
-<option>Математика</option>
-<option>Алгебра</option>
-<option>Геометрия</option>
-<option>Вероятность и статистика</option>
-<option>Информатика</option>
-<option>Окружающий мир</option>
-<option>История</option>
-<option>История России</option>
-<option>Всеобщая история</option>
-<option>История нашего края</option>
-<option>Обществознание</option>
-<option>География</option>
-<option>Биология</option>
-<option>Физика</option>
-<option>Химия</option>
-<option>Изобразительное искусство</option>
-<option>Музыка</option>
-<option>Труд (технология)</option>
-<option>Физическая культура</option>
-<option>Основы безопасности и защиты Родины</option>
-<option>Основы религиозных культур и светской этики</option>
-<option>Основы духовно-нравственной культуры народов России</option>
-<option>Духовно-нравственная культура России</option>
-<option>Краеведение</option>
-<option>Финансовая грамотность</option>
-<option>Функциональная грамотность</option>
-<option>Проектная деятельность</option>
-<option>Индивидуальный проект</option>
-<option>Робототехника</option>
-<option>Шахматы</option>
-<option>Разговоры о важном</option>
-<option>Россия — мои горизонты</option>
-</datalist>
-<script src="config.js"></script><script type="module" src="app.js"></script>
-</body></html>
+  <main>
+    <p class="eyebrow">Встречаемся и отправляемся в путь</p>
+    <h1>Заявка на участие в мероприятии</h1>
+    <p class="intro">Выберите одно или несколько событий и укажите имя ребёнка. Мы свяжемся с вами и расскажем подробности.</p>
+    <form id="signup-form">
+      <fieldset>
+        <legend>Куда хотите записаться?</legend>
+        <div class="events">
+          <label class="event">
+            <input type="checkbox" name="events" value="Взрывной день (30 декабря)">
+            <span class="event-copy"><span class="event-title">Взрывной день (30 декабря)</span><span class="event-detail">Взнос — 1 600 ₽</span></span>
+          </label>
+          <label class="event">
+            <input type="checkbox" name="events" value="Губаха. Горные лыжи (8-10 января)">
+            <span class="event-copy"><span class="event-title">Губаха. Горные лыжи (8-10 января)</span><span class="event-detail">Ориентировочный бюджет — 12 000 ₽ <span class="capacity">· 10 мест</span></span></span>
+          </label>
+          <label class="event">
+            <input type="checkbox" name="events" value="Сборный поход — урочище Сухой лог (20 декабря)">
+            <span class="event-copy"><span class="event-title">Сборный поход (20 декабря)</span><span class="event-detail">20 декабря · урочище Сухой лог, Усьвинский район</span></span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="name-field"><span class="field-label">ФИО ребёнка</span><input name="childName" autocomplete="name" required minlength="2" maxlength="150" placeholder="Например, Иванов Иван Иванович"></label>
+      <button type="submit">Отправить заявку</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="footnote">Отправляя заявку, вы сообщаете имя ребёнка для организации участия в выбранных мероприятиях.</p>
+  </main>
+  <script>
+    // Укажите URL развернутого Google Apps Script Web App.
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGyuzDP1Qr1C6ptLI6MYtHeHGX75PNEd-ogUArdX6l7tnqEAU-knZoJyyExaY1dXvZeA/exec';
+    const form = document.querySelector('#signup-form');
+    const status = document.querySelector('#status');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const events = [...form.querySelectorAll('input[name="events"]:checked')].map((input) => input.value);
+      const childName = form.elements.childName.value.trim();
+      if (!events.length) {
+        status.textContent = 'Выберите хотя бы одно мероприятие.';
+        status.className = 'status error';
+        return;
+      }
+      if (SCRIPT_URL === 'ВСТАВЬТЕ_URL_ВЕБ_ПРИЛОЖЕНИЯ') {
+        status.textContent = 'Форма пока не подключена к таблице. Укажите URL скрипта в настройках страницы.';
+        status.className = 'status error';
+        return;
+      }
+      const button = form.querySelector('button');
+      button.disabled = true;
+      status.textContent = 'Отправляем заявку…';
+      status.className = 'status';
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ childName, events })
+        });
+        form.reset();
+        status.textContent = 'Спасибо! Заявка отправлена.';
+        status.className = 'status success';
+      } catch {
+        status.textContent = 'Не удалось отправить заявку. Проверьте подключение и попробуйте ещё раз.';
+        status.className = 'status error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
