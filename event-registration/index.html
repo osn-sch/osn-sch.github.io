@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <title>Заявка на участие в мероприятиях</title>
+  <style>
+    :root { color-scheme: light; --ink:#202820; --muted:#687168; --green:#286448; --line:#dce2d8; --paper:#fff; --canvas:#f5f5ef; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.5 "Segoe UI",Arial,sans-serif }
+    main { width:min(100% - 32px, 760px); margin:58px auto 80px }
+    .eyebrow { margin:0 0 14px; color:var(--green); font-size:12px; font-weight:750; letter-spacing:.14em; text-transform:uppercase }
+    h1 { max-width:620px; margin:0; font-size:clamp(34px,7vw,54px); line-height:1.04; letter-spacing:-.045em }
+    .intro { max-width:560px; margin:18px 0 32px; color:var(--muted); font-size:17px }
+    form { padding:clamp(20px,5vw,36px); border:1px solid var(--line); border-radius:22px; background:var(--paper); box-shadow:0 18px 50px #263a2010 }
+    fieldset { margin:0; padding:0; border:0 }
+    legend,.field-label { display:block; margin-bottom:14px; font-weight:700 }
+    .events { display:grid; gap:12px }
+    .event { display:flex; gap:15px; align-items:flex-start; padding:17px; border:1px solid var(--line); border-radius:14px; cursor:pointer; transition:border-color .15s,background .15s }
+    .event:has(input:checked) { border-color:var(--green); background:#f2f7f1 }
+    .event input { width:19px; height:19px; margin:2px 0 0; accent-color:var(--green); flex:none }
+    .event-copy { display:grid; gap:3px }
+    .event-title { font-weight:700 }
+    .event-detail { color:var(--muted); font-size:14px }
+    .capacity { color:#8c4c24 }
+    .name-field { display:block; margin-top:28px }
+    .name-field input { width:100%; height:52px; padding:0 15px; border:1px solid #cbd4c9; border-radius:11px; color:var(--ink); font:inherit; outline:none }
+    .name-field input:focus { border-color:var(--green); box-shadow:0 0 0 3px #28644820 }
+    button { width:100%; min-height:54px; margin-top:22px; border:0; border-radius:11px; background:var(--green); color:white; font:700 16px "Segoe UI",Arial,sans-serif; cursor:pointer }
+    button:hover { background:#1e5138 }
+    button:disabled { cursor:wait; opacity:.65 }
+    .status { min-height:24px; margin:14px 0 0; color:var(--muted); font-size:14px }
+    .status.success { color:#286448 }
+    .status.error { color:#a13f32 }
+    .footnote { margin:18px 2px 0; color:var(--muted); font-size:13px }
+    @media(max-width:520px) { main { margin-top:35px } .intro { font-size:16px } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Встречаемся и отправляемся в путь</p>
+    <h1>Заявка на участие в мероприятии</h1>
+    <p class="intro">Выберите одно или несколько событий и укажите имя ребёнка. Мы свяжемся с вами и расскажем подробности.</p>
+    <form id="signup-form">
+      <fieldset>
+        <legend>Куда хотите записаться?</legend>
+        <div class="events">
+          <label class="event">
+            <input type="checkbox" name="events" value="Взрывной день">
+            <span class="event-copy"><span class="event-title">Взрывной день</span><span class="event-detail">Взнос — 1 600 ₽</span></span>
+          </label>
+          <label class="event">
+            <input type="checkbox" name="events" value="Губаха. Горные лыжи">
+            <span class="event-copy"><span class="event-title">Губаха. Горные лыжи</span><span class="event-detail">Ориентировочный бюджет — 12 000 ₽ <span class="capacity">· 10 мест</span></span></span>
+          </label>
+          <label class="event">
+            <input type="checkbox" name="events" value="Сборный поход — 20 декабря, урочище Сухой лог">
+            <span class="event-copy"><span class="event-title">Сборный поход</span><span class="event-detail">20 декабря · урочище Сухой лог, Усьвинский район</span></span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="name-field"><span class="field-label">ФИО ребёнка</span><input name="childName" autocomplete="name" required minlength="2" maxlength="150" placeholder="Например, Иванов Иван Иванович"></label>
+      <button type="submit">Отправить заявку</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="footnote">Отправляя заявку, вы сообщаете имя ребёнка для организации участия в выбранных мероприятиях.</p>
+  </main>
+  <script>
+    // Укажите URL развернутого Google Apps Script Web App.
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGyuzDP1Qr1C6ptLI6MYtHeHGX75PNEd-ogUArdX6l7tnqEAU-knZoJyyExaY1dXvZeA/exec';
+    const form = document.querySelector('#signup-form');
+    const status = document.querySelector('#status');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const events = [...form.querySelectorAll('input[name="events"]:checked')].map((input) => input.value);
+      const childName = form.elements.childName.value.trim();
+      if (!events.length) {
+        status.textContent = 'Выберите хотя бы одно мероприятие.';
+        status.className = 'status error';
+        return;
+      }
+      if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbxGyuzDP1Qr1C6ptLI6MYtHeHGX75PNEd-ogUArdX6l7tnqEAU-knZoJyyExaY1dXvZeA/exec') {
+        status.textContent = 'Форма пока не подключена к таблице. Укажите URL скрипта в настройках страницы.';
+        status.className = 'status error';
+        return;
+      }
+      const button = form.querySelector('button');
+      button.disabled = true;
+      status.textContent = 'Отправляем заявку…';
+      status.className = 'status';
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ childName, events })
+        });
+        form.reset();
+        status.textContent = 'Спасибо! Заявка отправлена.';
+        status.className = 'status success';
+      } catch {
+        status.textContent = 'Не удалось отправить заявку. Проверьте подключение и попробуйте ещё раз.';
+        status.className = 'status error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
